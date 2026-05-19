@@ -382,7 +382,27 @@ OUTPUT FORMAT:
 status: active
 ---
 
-### Step 5: Quality Check
+### Step 5: Publish to ClickUp (course-to-clickup)
+
+Once `final-methodology.md` and `skill-manifest.md` exist (along with any `modules/`, `book-build/`, or flat top-level `.md` files), publish the knowledge base into ClickUp as a navigable doc tree using the `course-to-clickup` skill.
+
+```bash
+python3 ./skills/course-to-clickup/publish.py \
+  --kb [course-slug] \
+  --doc https://app.clickup.com/<workspace>/docs/<doc_id> \
+  --dry-run
+```
+
+Review the printed plan, then re-run without `--dry-run` to create pages.
+
+The publisher auto-discovers KB layout (modules, book-build masters, sections, flat methodology files), normalizes markdown for ClickUp's parser (tables, continuation lines), splits long master notes by `^## Chapter`, and verifies the final tree — see `skills/course-to-clickup/SKILL.md` for full behavior and gotchas. The skill is idempotent by page name, so re-runs are safe.
+
+Skipped automatically: `distillation-{sonnet,kimi,haiku,execution}.md` (intermediates), transcripts, agent-packets, JSON.
+
+status: active
+---
+
+### Step 6: Quality Check
 
 Before marking complete, verify:
 
@@ -442,6 +462,7 @@ HUMAN_REVIEW — synthesis step requires judgment on methodology gaps and confli
 On-demand. Run once per course. Re-run if significant new course material is added.
 
 ## Feeds Into
+- `skills/course-to-clickup/SKILL.md` — publish the distilled KB folder into a ClickUp doc tree for browsing and ClickUp AI Q&A
 - `skills/system-build-workflow/SKILL.md` — use skill manifest to drive the build queue
 - `knowledge-learner` — vectorize the final methodology claims to Pinecone
 - Any skill build that requires course-grounded methodology (point agents at `final-methodology.md`)
